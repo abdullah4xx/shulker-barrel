@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shulker Barrel — برميل بيخزّن زي الشولكر بوكس</title>
+<meta name="description" content="مود Fabric للماينكرافت: برميل بـ27 خانة بيحتفظ بمحتواه وقت الكسر، وبيتفتح بإيمينك من الإيد.">
+<meta property="og:title" content="Shulker Barrel">
+<meta property="og:description" content="A barrel that stores like a shulker box — 27 slots, contents kept on break, right-click to open.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#CED6EB">
+<link rel="icon" href="assets/img/icon.png" type="image/png">
+<link rel="stylesheet" href="core.css">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
+<script>
+  document.documentElement.classList.add('js');
+  try {
+    var t = localStorage.getItem('sb-theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    var l = localStorage.getItem('sb-lang'); if (l === 'ar' || l === 'en') { document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; }
+  } catch (e) {}
+</script>
+</head>
+<body>
+
+<a class="skip" href="#demo" data-ar="اتخطى لشرح المود" data-en="Skip to how it works">اتخطى لشرح المود</a>
+
+<header class="chrome">
+  <a class="brand" href="#hero" aria-label="Shulker Barrel — top">
+    <img src="assets/img/icon.png" alt="" width="34" height="34">
+    <span class="brand__name">Shulker Barrel</span>
+  </a>
+
+  <nav class="chrome__tools" aria-label="Tools">
+    <a class="tool" id="gh" href="https://github.com/abdullah4xx/shulker-barrel" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" title="GitHub">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.94 0-.87.31-1.58.82-2.14-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.6 7.6 0 0 1 8 3.8c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.14 0 3.06-1.86 3.73-3.64 3.93.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+    </a>
+    <button class="tool" id="theme-toggle" type="button" aria-pressed="false" aria-label="الوضع الليلي" title="Theme">
+      <svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.7 9.4A6 6 0 0 1 6.6 2.3a6 6 0 1 0 7.1 7.1Z"/></svg>
+      <svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM8 0v2M8 14v2M0 8h2M14 8h2M2.3 2.3l1.4 1.4M12.3 12.3l1.4 1.4M13.7 2.3l-1.4 1.4M3.7 12.3l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+    </button>
+    <button class="tool tool--lang" id="lang-toggle" type="button" aria-label="English" title="Language"><span id="lang-label">EN</span></button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ HERO: inspection window ============ -->
+  <section class="hero" id="hero" aria-labelledby="hero-title">
+    <div class="hero__stage">
+      <div class="stage-grid" aria-hidden="true">
+        <span class="stage-grid__tick stage-grid__tick--t"></span>
+        <span class="stage-grid__tick stage-grid__tick--b"></span>
+        <span class="stage-grid__tick stage-grid__tick--l"></span>
+        <span class="stage-grid__tick stage-grid__tick--r"></span>
+      </div>
+
+      <div class="readout" aria-hidden="true">
+        <span class="readout__cell"><b>YAW</b> <span id="angle" class="mono">000°</span></span>
+        <span class="readout__cell"><b>SLOTS</b> <span class="mono">27</span></span>
+        <span class="readout__cell"><b>KEPT</b> <span class="mono">YES</span></span>
+      </div>
+
+      <div class="hero__visual">
+        <div class="hero__frame">
+          <img class="poster" id="poster" src="assets/img/poster.webp" alt="برميل خشبي ثلاثي الأبعاد / 3D wooden barrel" width="768" height="768">
+          <canvas id="stage-canvas" aria-hidden="true"></canvas>
+          <span class="frame-corner frame-corner--tl"></span>
+          <span class="frame-corner frame-corner--tr"></span>
+          <span class="frame-corner frame-corner--bl"></span>
+          <span class="frame-corner frame-corner--br"></span>
+        </div>
+      </div>
+
+      <div class="hero__copy">
+        <p class="eyebrow"><span class="mono">FABRIC MOD</span><span class="eyebrow__dot"></span><span class="mono" dir="ltr">v1.0.0</span></p>
+        <h1 id="hero-title" data-ar="البرميل اللي بيخزّن زي الشولكر" data-en="A barrel that stores like a shulker box">البرميل اللي بيخزّن زي الشولكر</h1>
+        <p class="hero__sub" data-ar="27 خانة جوه البرميل، والمحتوى بيفضل معاك حتى لو كسرته. اضغط بإيمينك على البرميل في إيدك وافتحه في أي مكان." data-en="27 slots inside the barrel, and the contents stay with you even if you break it. Right-click the barrel in your hand and open it anywhere.">27 خانة جوه البرميل، والمحتوى بيفضل معاك حتى لو كسرته. اضغط بإيمينك على البرميل في إيدك وافتحه في أي مكان.</p>
+
+        <a class="barrel-btn" id="cta" href="https://github.com/abdullah4xx/shulker-barrel/releases/latest/download/shulkerbarrel-latest.jar">
+          <span class="barrel-btn__hoop barrel-btn__hoop--a" aria-hidden="true"></span>
+          <span class="barrel-btn__hoop barrel-btn__hoop--b" aria-hidden="true"></span>
+          <span class="barrel-btn__label"><span data-ar="حمّل أحدث إصدار" data-en="Download latest release">حمّل أحدث إصدار</span><small class="mono" dir="ltr">v1.0.0 · 106 KB</small></span>
+          <svg class="barrel-btn__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9m0 0-3.5-3.5M8 11l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+
+        <p class="scroll-cue"><span class="mono" data-ar="اسكرول لتدوير البرميل" data-en="Scroll to rotate the barrel">اسكرول لتدوير البرميل</span><span class="scroll-cue__line" aria-hidden="true"></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 01 / INSPECTION — 27 slots ============ -->
+  <section class="section" id="demo" aria-labelledby="demo-title">
+    <div class="wrap">
+      <p class="section__tag mono"><span>01</span> / INSPECTION</p>
+      <div class="section__head">
+        <h2 id="demo-title" data-ar="شوف اللي جوه" data-en="Look inside">شوف اللي جوه</h2>
+        <p data-ar="27 خانة. اضغط على أي خانة تحط عنصر، أو اكسر البرميل وشوف المحتوى بيفضل في التولتيب." data-en="27 slots. Click any slot to add an item, or break the barrel and watch the contents survive in the tooltip.">27 خانة. اضغط على أي خانة تحط عنصر، أو اكسر البرميل وشوف المحتوى بيفضل في التولتيب.</p>
+      </div>
+
+      <div class="demo">
+        <div class="mc">
+          <div class="mc__bar">
+            <span class="mc__title mono" data-ar="المحتويات" data-en="Contents">المحتويات</span>
+            <span class="mc__count mono" id="count" dir="ltr">6 / 27</span>
+          </div>
+          <div class="mc__grid" id="grid">
+            <button class="slot" type="button" aria-label="خانة 1: Diamond ×12" data-name="Diamond" data-n="12"><span class="slot__ico"></span><b class="slot__n" dir="ltr">12</b></button>
+            <button class="slot" type="button" aria-label="خانة 2: Iron Ingot ×32" data-name="Iron Ingot" data-n="32"><span class="slot__ico"></span><b class="slot__n" dir="ltr">32</b></button>
+            <button class="slot" type="button" aria-label="خانة 3: Gold Ingot ×7" data-name="Gold Ingot" data-n="7"><span class="slot__ico"></span><b class="slot__n" dir="ltr">7</b></button>
+            <button class="slot" type="button" aria-label="خانة 4: Emerald ×3" data-name="Emerald" data-n="3"><span class="slot__ico"></span><b class="slot__n" dir="ltr">3</b></button>
+            <button class="slot" type="button" aria-label="خانة 5: Bread ×5" data-name="Bread" data-n="5"><span class="slot__ico"></span><b class="slot__n" dir="ltr">5</b></button>
+            <button class="slot" type="button" aria-label="خانة 6: Torch ×16" data-name="Torch" data-n="16"><span class="slot__ico"></span><b class="slot__n" dir="ltr">16</b></button>
+            <button class="slot" type="button" aria-label="خانة 7 فارغة"></button><button class="slot" type="button" aria-label="خانة 8 فارغة"></button>
+            <button class="slot" type="button" aria-label="خانة 9 فارغة"></button><button class="slot" type="button" aria-label="خانة 10 فارغة"></button>
+            <button class="slot" type="button" aria-label="خانة 11 فارغة"></button><button class="slot" type="button" aria-label="خانة 12 فارغة"></button>
+            <button class="slot" type="button" aria-label="خانة 13 فارغة"></button><button class="slot" type="button" aria-label="خانة 14 فارغة"></button>
+            <button class="slot" type="button" aria-label="خانة 15 فارغة"></button><button class="slot" type="button" aria-label="خانة 16 فارغة"></button>
+            <button class="slot" type="button" aria-label="خانة 17 فارغة"></button><button class="slot" type="button" aria-label="خانة 18 فارغة"></button>
+            <button class="slot" type="button" aria-label="خانة 19 فارغة"></button><button class="slot" type="button" aria-label="خانة 20 فارغة"></button>
+            <button class="slot" type="button" aria-label="خانة 21 فارغة"></button><button class="slot" type="button" aria-label="خانة 22 فارغة"></button>
+            <button class="slot" type="button" aria-label="خانة 23 فارغة"></button><button class="slot" type="button" aria-label="خانة 24 فارغة"></button>
+            <button class="slot" type="button" aria-label="خانة 25 فارغة"></button><button class="slot" type="button" aria-label="خانة 26 فارغة"></button>
+            <button class="slot" type="button" aria-label="خانة 27 فارغة"></button>
+          </div>
+        </div>
+
+        <div class="demo__side">
+          <div class="tip" id="tip">
+            <p class="tip__head mono">TOOLTIP <span data-ar="— معاينة" data-en="— preview">— معاينة</span></p>
+            <ul id="tip-list"></ul>
+            <p class="tip__more mono" id="tip-more" dir="ltr" hidden></p>
+          </div>
+          <p class="threshold" aria-hidden="true"><span class="mono">BREAK / KEPT</span></p>
+          <div class="demo__controls">
+            <button class="btn btn--wood" id="btn-break" type="button" aria-pressed="false" data-ar="اكسر البرميل" data-en="Break the barrel">اكسر البرميل</button>
+            <button class="btn" id="btn-open" type="button" aria-pressed="false" data-ar="افتحه بإيمينك" data-en="Right-click to open">افتحه بإيمينك</button>
+            <button class="btn btn--quiet" id="btn-clear" type="button" data-ar="إفراغ" data-en="Clear">إفراغ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 / BEHAVIOUR ============ -->
+  <section class="section section--alt" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <p class="section__tag mono"><span>02</span> / BEHAVIOUR</p>
+      <div class="section__head">
+        <h2 id="features-title" data-ar="زي ما تتوقّع.. بس أذكى" data-en="Just like you expect — only smarter">زي ما تتوقّع.. بس أذكى</h2>
+        <p data-ar="مفيش أوامر، مفيش إعدادات، ومفيش بلوك جديد. بس سلوك البرميل العادي مع خصائص الشولكر بوكس." data-en="No commands, no config, no new block. Just the ordinary barrel with shulker-box behaviour.">مفيش أوامر، مفيش إعدادات، ومفيش بلوك جديد. بس سلوك البرميل العادي مع خصائص الشولكر بوكس.</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <span class="card__n mono">01</span>
+          <h3 data-ar="27 خانة" data-en="27 slots">27 خانة</h3>
+          <p data-ar="البرميل العادي بقى بيتخزّن جوه 3 صفوف من الخانات، زي الشولكر بوكس بالظبط." data-en="The ordinary barrel now stores three rows of slots, exactly like a shulker box.">البرميل العادي بقى بيتخزّن جوه 3 صفوف من الخانات، زي الشولكر بوكس بالظبط.</p>
+        </article>
+        <article class="card">
+          <span class="card__n mono">02</span>
+          <h3 data-ar="المحتوى بيفضل وقت الكسر" data-en="Contents survive breaking">المحتوى بيفضل وقت الكسر</h3>
+          <p data-ar="الـ loot table بينسخ الـ container من البلوك للـ item: تكسره وتاخده ومحتواه لسه جوه." data-en="The loot table copies the container from block to item: break it, pick it up, contents still inside.">الـ loot table بينسخ الـ container من البلوك للـ item: تكسره وتاخده ومحتواه لسه جوه.</p>
+        </article>
+        <article class="card">
+          <span class="card__n mono">03</span>
+          <h3 data-ar="إيمينك يفتحه" data-en="Right-click to open">إيمينك يفتحه</h3>
+          <p data-ar="اضغط بإيمينك على البرميل في إيدك تفتح شبكة من 3 صفوف في أي مكان — حتى وانت بعيد عن البلوك." data-en="Right-click the barrel in your hand to open a three-row menu anywhere — even far from the block.">اضغط بإيمينك على البرميل في إيدك تفتح شبكة من 3 صفوف في أي مكان — حتى وانت بعيد عن البلوك.</p>
+        </article>
+        <article class="card">
+          <span class="card__n mono">04</span>
+          <h3 data-ar="تولتيب باللي جوه" data-en="Tooltip shows what's inside">تولتيب باللي جوه</h3>
+          <p data-ar="قبل ما تفتحه، التولتيب بيوريك أول 5 عناصر وعدد الباقي. <span class="mono">+N more</span>" data-en="Before you open it, the tooltip lists the first five items and how many remain. <span class="mono">+N more</span>">قبل ما تفتحه، التولتيب بيوريك أول 5 عناصر وعدد الباقي. <span class="mono">+N more</span></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 / INSTALL ============ -->
+  <section class="section" id="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <p class="section__tag mono"><span>03</span> / INSTALL</p>
+      <div class="section__head">
+        <h2 id="install-title" data-ar="ثلاث خطوات وخلاص" data-en="Three steps, done">ثلاث خطوات وخلاص</h2>
+        <p data-ar="ثبّت Fabric، حط الملف في مجلد mods، وافتح اللعبة. البرميل موجود في اللعبة بالفعل — مفيش بلوك لازم تصنعه." data-en="Install Fabric, drop the jar into mods, launch. The barrel is already in the game — no block to craft.">ثبّت Fabric، حط الملف في مجلد mods، وافتح اللعبة. البرميل موجود في اللعبة بالفعل — مفيش بلوك لازم تصنعه.</p>
+      </div>
+      <ol class="steps">
+        <li><span class="mono">01</span><div><h3>Fabric Loader</h3><p data-ar="ثبّت Fabric Loader لإصدار اللعبة 26.2." data-en="Install Fabric Loader for Minecraft 26.2.">ثبّت Fabric Loader لإصدار اللعبة 26.2.</p></div></li>
+        <li><span class="mono">02</span><div><h3 data-ar="الملفات في <code>mods/</code>" data-en="Files in <code>mods/</code>">الملفات في <code>mods/</code></h3><p data-ar="حطّ <code>shulkerbarrel-1.0.0.jar</code> و <code>fabric-api</code> جوّه مجلد <code>mods/</code>." data-en="Drop <code>shulkerbarrel-1.0.0.jar</code> and <code>fabric-api</code> into <code>mods/</code>.">حطّ <code>shulkerbarrel-1.0.0.jar</code> و <code>fabric-api</code> جوّه مجلد <code>mods/</code>.</p></div></li>
+        <li><span class="mono">03</span><div><h3 data-ar="افتح اللعبة" data-en="Launch">افتح اللعبة</h3><p data-ar="دوري على أي barrel في العالم وجرّب تحط جواه حجات، وبعدين اكسره." data-en="Find any barrel in the world, put items in it, then break it.">دوري على أي barrel في العالم وجرّب تحط جواه حجات، وبعدين اكسره.</p></div></li>
+      </ol>
+      <a class="text-link" href="https://github.com/abdullah4xx/shulker-barrel/releases/latest" target="_blank" rel="noopener noreferrer"><span data-ar="كل الإصدارات على GitHub" data-en="All releases on GitHub">كل الإصدارات على GitHub</span> <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+
+  <!-- ============ 04 / COMPATIBILITY ============ -->
+  <section class="section section--alt" id="compat" aria-labelledby="compat-title">
+    <div class="wrap">
+      <p class="section__tag mono"><span>04</span> / COMPATIBILITY</p>
+      <div class="section__head">
+        <h2 id="compat-title" data-ar="متطلبات التشغيل" data-en="Requirements">متطلبات التشغيل</h2>
+      </div>
+      <ul class="chips">
+        <li class="mono">Minecraft 26.2</li>
+        <li class="mono">Fabric Loader 0.19.5+</li>
+        <li class="mono">Fabric API 0.161.0+26.2</li>
+        <li class="mono">Java 25+</li>
+        <li class="mono">CC0-1.0</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <span class="mono">Shulker Barrel · v1.0.0</span>
+    <span data-ar="عمل عبدالله 4xx — مفتوح المصدر تحت CC0-1.0" data-en="by abdullah4xx — open source under CC0-1.0">عمل عبدالله 4xx — مفتوح المصدر تحت CC0-1.0</span>
+    <a class="mono" href="https://github.com/abdullah4xx/shulker-barrel" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  </div>
+</footer>
+
+<template id="items">
+  <div data-name="Diamond" data-n="12"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2h6l3 4-6 8-6-8z" fill="#6EE5E0"/><path d="M5 2h6l3 4H2z" fill="#B9FFFB"/><path d="M5 2 2 6l6 8z" fill="#39B7B6"/><path d="M11 2 8 14l6-8z" fill="#4BCECD"/></svg></div>
+  <div data-name="Iron Ingot" data-n="32"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l1 7H2z" fill="#D8D6DE"/><path d="M3 5h10l-1-2H4z" fill="#F2F1F4"/><path d="M2 12h12v1H2z" fill="#918F9A"/></svg></div>
+  <div data-name="Gold Ingot" data-n="7"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10l1 7H2z" fill="#E8B93B"/><path d="M3 5h10l-1-2H4z" fill="#FFDE77"/><path d="M2 12h12v1H2z" fill="#AE7E1E"/></svg></div>
+  <div data-name="Emerald" data-n="3"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2h6l3 4-6 8-6-8z" fill="#2FD17A"/><path d="M5 2h6l3 4H2z" fill="#77F2AE"/><path d="M11 2 8 14l6-8z" fill="#16A65B"/></svg></div>
+  <div data-name="Bread" data-n="5"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7q2-4 6-3t6 3q1 4-3 6H5Q1 11 2 7Z" fill="#C99753"/><path d="M4 6q4-3 8 0" fill="none" stroke="#F0C98B" stroke-width="1.5" stroke-linecap="round"/><path d="M5 13h6" stroke="#8A6534" stroke-width="1"/></svg></div>
+  <div data-name="Torch" data-n="16"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 6h2v9H7z" fill="#8A6534"/><path d="M8 1c2 2 2 4 0 5-2-1-2-3 0-5Z" fill="#FFB53D"/><path d="M8 2c1 1.5 1 2.5 0 3-1-.5-1-1.5 0-3Z" fill="#FFE9A0"/></svg></div>
+</template>
+
+<script src="app.js" defer></script>
+<script type="module" src="stage.js"></script>
+</body>
+</html>
