@@ -3,13 +3,13 @@
   "id": "shulkerbarrel",
   "version": "${version}",
   "name": "Shulker Barrel",
-  "description": "This is an example description! Tell everyone what your mod is about!",
+  "description": "A barrel that stores like a shulker box: 27 slots, contents kept on break, right-click to open.",
   "authors": [
-    "Me!"
+    "abdullah4xx"
   ],
   "contact": {
-    "homepage": "https://fabricmc.net/",
-    "sources": "https://github.com/FabricMC/fabric-example-mod"
+    "homepage": "https://github.com/abdullah4xx/shulker-barrel",
+    "sources": "https://github.com/abdullah4xx/shulker-barrel"
   },
   "license": "CC0-1.0",
   "icon": "assets/shulkerbarrel/icon.png",
